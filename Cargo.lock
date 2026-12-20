@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "flmcp"
+name = "rust-dll-proxy-template"
 version = "0.1.0"

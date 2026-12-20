@@ -1,7 +1,7 @@
 # Rust DLL Proxy Template
 
 ![Screenshot](screenshot.png)
-*File explorer showing both winmm.dll (proxy) and winmm_real.dll (real system DLL) in FL Studio's directory*
+_File explorer showing both `winmm.dll` (proxy) and `winmm_real.dll` (a real system DLL that is copied from elsewhere) in FL Studio's directory_
 
 A template for creating a DLL proxy in Rust. This lets you run your own code inside any Windows process that loads a specific DLL, by replacing that DLL with a proxy that forwards all calls to the original.
 
@@ -11,22 +11,24 @@ When a Windows program loads a DLL (like `winmm.dll`), it looks in its own direc
 
 ## How This Template Works
 
-1. **winmm.dll** - The proxy DLL (your code). Built from Rust.
-2. **winmm.def** - A .def file that tells the linker to forward all 180 exports to `winmm_real.dll`.
-3. **winmm_real.dll** - A copy of the real system `winmm.dll`. The proxy forwards calls to this.
-4. **src/lib.rs** - Minimal Rust code. Just `DllMain` returning success. Add your code here.
-5. **build.rs** - 3 lines. Tells the linker to use the .def file.
+1. `winmm.dll`: The proxy DLL (your code). Built from Rust.
+2. `winmm.def`: A .def file that tells the linker to forward all 180 exports to `winmm_real.dll`.
+3. `winmm_real.dll`: A copy of the real system `winmm.dll`. The proxy forwards calls to this.
+4. `./src/lib.rs`: Minimal Rust code. Just `DllMain` returning success. Add your code here.
+5. `build.rs`: 3 lines. Tells the linker to use the .def file.
 
 When FL Studio (or any program that imports winmm.dll) starts, it loads our proxy. The proxy forwards all winmm calls to `winmm_real.dll` (the real system DLL), so the program works normally. But `DllMain` runs our code first, giving us a foothold inside the process.
 
 ## Setup
 
 ### Prerequisites
-- Rust (with cargo) installed on Windows
-- MinGW (gcc) for linking
-- The target program must import the DLL you're proxying (winmm.dll in this case)
+
+- Rust (with `cargo`) installed on Windows
+- A linker (such as `rust-lld`) that supports `.def` files
+- The target program must import the DLL you're proxying (`winmm.dll` in this case)
 
 ### Build
+
 ```
 cd Rust-DLL-Proxy-Template
 cargo build --release
@@ -35,22 +37,26 @@ cargo build --release
 The output DLL will be at `target/release/winmm.dll`.
 
 ### Deploy
-1. Copy `target/release/winmm.dll` to the target program's directory
+
+1. Copy `./target/release/winmm.dll` to the target program's directory
 2. Copy `C:\Windows\System32\winmm.dll` to the same directory as `winmm_real.dll`
 3. Launch the target program
 
 ### Verify
+
 The proxy loads transparently. The target program should work normally. You can add debug output (like writing a file in DllMain) to confirm your code ran.
 
 ## Customizing
 
 ### Proxy a Different DLL
+
 1. Change the `[lib] name` in `Cargo.toml` to match the target DLL name
 2. Generate a new .def file with the target DLL's exports
 3. Update `winmm.def` with the new export names
 4. Update `src/lib.rs` if needed
 
 ### Add Your Code
+
 Put your code in `DllMain` in `src/lib.rs`. This runs when the DLL is loaded, before the target program's main function.
 
 ```rust
@@ -66,7 +72,15 @@ pub extern "system" fn DllMain(hinst: *mut c_void, reason: u32, _reserved: *mut 
 ```
 
 ### Generate .def File for Any DLL
+
+First, extract the export list from the target DLL using the included script:
+
+
+
+Then generate the .def file from the export list:
+
 Use this Python script to generate a .def file from any DLL:
+
 ```python
 import pefile
 pe = pefile.PE(r"C:\Windows\System32\target.dll")
@@ -90,16 +104,14 @@ Then copy the real DLL as `target_real.dll`.
 
 ## Files
 
-| File | Purpose |
-|------|---------|
-| `src/lib.rs` | Minimal Rust code (DllMain) |
-| `build.rs` | Passes .def file to linker (3 lines) |
-| `winmm.def` | Forwards 180 exports to winmm_real.dll |
-| `winmm_exports.txt` | Source list of all winmm exports |
-| `Cargo.toml` | Rust project config |
+| File                | Purpose                                  |
+| ------------------- | ---------------------------------------- |
+| `src/lib.rs`        | Minimal Rust code (`DllMain`)            |
+| `Cargo.toml`        | Rust project config                      |
+| `build.rs`          | Passes .def file to linker (3 lines)     |
+| `winmm.def`         | Forwards 180 exports to `winmm_real.dll` |
+| `winmm_exports.txt` | Source list of all winmm exports         |
 
 ## License
 
 MIT
-EOF
-echo "written"
