@@ -39,7 +39,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('in_dll_path', type=str)
     parser.add_argument('out_def_path', type=str, default=None)
-    parser.add_argument('--prefix', type=str, default=None)
+    parser.add_argument('--target', type=str, default=None)
     args = parser.parse_args()
 
     in_path = args.in_dll_path
@@ -53,13 +53,15 @@ def main():
     print(f"Found {len(syms)} exports in {in_path}")
 
     out_path = args.out_def_path
-    prefix = args.prefix or os.path.splitext(os.path.basename(in_path))[0] + "_real"
-    assert isinstance(prefix, str)
+    target = args.target
+    if not target:
+        target = os.path.splitext(os.path.basename(in_path))[0] + "_real"
+    assert isinstance(target, str)
 
     if out_path is not None:
         assert isinstance(out_path, str)
         with open(out_path, "w") as f:
-            f.write(generate_def(prefix, syms))
+            f.write(generate_def(target, syms))
         print(f"Written to {out_path}")
     else:
         for s in syms:

@@ -40,7 +40,7 @@ The output DLL will be at `target/release/winmm.dll`.
 ### Deploy
 
 1. Copy `target/release/winmm.dll` to the target program's directory
-2. Copy `C:\Windows\System32\winmm.dll` to the same directory as `winmm_real.dll`
+2. Copy `C:\Windows\System32\winmm.dll` to the target program's directory and rename it to `winmm_real.dll`
 3. Launch the target program
 
 ### Verify
@@ -54,7 +54,7 @@ The proxy loads transparently. The target program should work normally. You can 
 1. Change the `[lib] name` in `Cargo.toml` to match the target DLL name
 2. Extract exports and generate a .def file using the included script:
    ```
-   python get_exports.py C:\Windows\System32\target.dll target.def --prefix target_real
+   python get_exports.py C:\Windows\System32\target.dll target.def --target target_real
    ```
    This creates a .def file that forwards all exports to `target_real.dll`
 3. Copy `C:\Windows\System32\target.dll` to the target program's directory as `target_real.dll`
@@ -88,10 +88,10 @@ Always use a distinct name for the real DLL copy:
 - Real copy: `winmm_real.dll`
 - .def entry: `func = winmm_real.func`
 
-The `get_exports.py` script handles this via the `--prefix` option:
+The `get_exports.py` script handles this via the `--target` option:
 
 ```
-python get_exports.py target.dll target.def --prefix target_real
+python get_exports.py target.dll target.def --target target_real
 ```
 
 ## How It Works (Technical)
