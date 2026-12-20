@@ -1,5 +1,7 @@
 # Rust DLL Proxy Template
 
+![Screenshot](screenshot.png)
+
 A template for creating a DLL proxy in Rust. This lets you run your own code inside any Windows process that loads a specific DLL, by replacing that DLL with a proxy that forwards all calls to the original.
 
 ## What is a DLL Proxy?
