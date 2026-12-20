@@ -1,6 +1,7 @@
 # Rust DLL Proxy Template
 
 ![Screenshot](screenshot.png)
+*File explorer showing both winmm.dll (proxy) and winmm_real.dll (real system DLL) in FL Studio's directory*
 
 A template for creating a DLL proxy in Rust. This lets you run your own code inside any Windows process that loads a specific DLL, by replacing that DLL with a proxy that forwards all calls to the original.
 
