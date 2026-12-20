@@ -112,7 +112,6 @@ python get_exports.py target.dll target.def --target target_real
 | `build.rs`          | Passes .def file to linker (3 lines)        |
 | `winmm.def`         | Forwards 180 exports to `winmm_real.dll`    |
 | `get_exports.py`    | Extract exports and generate .def files     |
-| `winmm_exports.txt` | Source list of all winmm exports (optional) |
 | `screenshot.png`    | File explorer showing both DLLs             |
 
 ## License
