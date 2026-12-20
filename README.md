@@ -46,13 +46,17 @@ The output DLL will be at `target/release/winmm.dll`.
 
 The proxy loads transparently. The target program should work normally. You can add debug output (like writing a file in DllMain) to confirm your code ran.
 
-## Customizing
+## Customising
 
 ### Proxy a Different DLL
 
 1. Change the `[lib] name` in `Cargo.toml` to match the target DLL name
-2. Generate a new .def file with the target DLL's exports
-3. Update `winmm.def` with the new export names
+2. Extract exports and generate a .def file using the included script:
+   ```
+   python get_exports.py C:\Windows\System32\target.dll target.def
+   ```
+   This creates a .def file that forwards all exports to `target_real.dll`
+3. Copy `C:\Windows\System32\target.dll` to the target program's directory as `target_real.dll`
 4. Update `src/lib.rs` if needed
 
 ### Add Your Code
@@ -74,8 +78,6 @@ pub extern "system" fn DllMain(hinst: *mut c_void, reason: u32, _reserved: *mut 
 ### Generate .def File for Any DLL
 
 First, extract the export list from the target DLL using the included script:
-
-
 
 Then generate the .def file from the export list:
 
