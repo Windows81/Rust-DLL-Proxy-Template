@@ -53,7 +53,7 @@ def main():
     print(f"Found {len(syms)} exports in {in_path}")
 
     out_path = args.out_def_path
-    prefix = args.prefix or os.path.basename(in_path)
+    prefix = args.prefix or os.path.splitext(os.path.basename(in_path))[0] + "_real"
     assert isinstance(prefix, str)
 
     if out_path is not None:
