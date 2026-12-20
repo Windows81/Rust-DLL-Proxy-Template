@@ -95,6 +95,22 @@ with open("target.def", "w") as f:
 
 Then copy the real DLL as `target_real.dll`.
 
+## Important: Avoiding Circular References
+
+The forwarding target name in the .def file **must be different** from the proxy
+DLL name. If the proxy is `winmm.dll` and the .def forwards to `winmm`, the
+proxy imports from itself, creating a circular reference that crashes on load.
+
+Always use a distinct name for the real DLL copy:
+- Proxy: `winmm.dll`
+- Real copy: `winmm_real.dll`
+- .def entry: `func = winmm_real.func`
+
+The `get_exports.py` script handles this via the `--prefix` option:
+```
+python get_exports.py target.dll target.def --prefix target_real
+```
+
 ## How It Works (Technical)
 
 1. The target program imports `winmm.dll` (or whatever DLL you're proxying)
